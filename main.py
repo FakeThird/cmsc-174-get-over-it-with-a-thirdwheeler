@@ -4,16 +4,19 @@ from inputs import InputTracker
 from baseline import Baseline
 from scoring import StressScorer
 from intervention import Intervention
+from logger import SessionLogger
 
-iv = Intervention(process_name=None, resume_score=20.0)
-score = 0.0
-scorer = StressScorer()
 ff = FaceFeatures()
 cap = cv2.VideoCapture(0)
 t0, n = time.monotonic(), 0
 
 inp = InputTracker(window=5.0)
 base = Baseline(duration=60.0)
+scorer = StressScorer()
+iv = Intervention(process_name=None, resume_score=20.0)
+log = SessionLogger()
+
+score = 0.0
 t0 = time.monotonic()
 calibrating = True
     
@@ -34,12 +37,15 @@ while True:
     elif feats:
         z = base.z(feats)
         score = scorer.update(z)
+        log.row(feats, score, iv.paused)
         cv2.putText(frame, f"stress {score:.0f}  sustained {scorer.sustained()}",
                     (10, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
         if not iv.paused and scorer.sustained():
             iv.pause()
+            log.event("PAUSE")
         elif iv.paused and iv.check_resume(score):
             iv.resume()
+            log.event("RESUME")
             scorer.score, scorer.above_since = 0.0, None
     cv2.imshow("thirdwheeler", iv.draw(score) if iv.paused else frame)
     key = cv2.waitKey(1)
@@ -47,7 +53,8 @@ while True:
     if key == ord("r") and iv.paused:
         iv.resume()
         scorer.score, scorer.above_since = 0.0, None
-    
+
+log.close()
 iv.resume()
 cap.release()
 cv2.destroyAllWindows()
