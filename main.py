@@ -2,7 +2,9 @@ import cv2, time
 from face import FaceFeatures
 from inputs import InputTracker
 from baseline import Baseline
+from scoring import StressScorer
 
+scorer = StressScorer()
 ff = FaceFeatures()
 cap = cv2.VideoCapture(0)
 t0, n = time.monotonic(), 0
@@ -28,7 +30,8 @@ while True:
             calibrating = False
     elif feats:
         z = base.z(feats)
-        cv2.putText(frame, f"brow {z['browDownLeft']:.1f}  jaw {z['jawOpen']:.1f}  keys {z['key_rate']:.1f}",
+        score = scorer.update(z)
+        cv2.putText(frame, f"stress {score:.0f}  sustained {scorer.sustained()}",
                     (10, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
     cv2.imshow("thirdwheeler", frame)
     if cv2.waitKey(1) == 27: break

@@ -1,8 +1,10 @@
 import cv2, time, mediapipe as mp
 from pathlib import Path
 
-FACE_KEYS = ["browDownLeft", "browDownRight", "eyeSquintLeft",
-             "eyeSquintRight", "jawOpen", "mouthPressLeft", "mouthPressRight"]
+FACE_KEYS = ["browDownLeft", "browDownRight", "eyeSquintLeft", "eyeSquintRight",
+             "jawOpen", "mouthPressLeft", "mouthPressRight",
+             "browInnerUp", "browOuterUpLeft", "browOuterUpRight",
+             "eyeWideLeft", "eyeWideRight"]
 
 MODEL = Path(__file__).parent / "models" / "face_landmarker.task"
 
@@ -23,4 +25,7 @@ class FaceFeatures:
         if not res.face_blendshapes:
             return None
         s = {b.category_name: b.score for b in res.face_blendshapes[0]}
-        return {k: s[k] for k in FACE_KEYS}
+        out = {k: s[k] for k in FACE_KEYS}
+        lm = res.face_landmarks[0]
+        out["face_scale"] = ((lm[263].x - lm[33].x) ** 2 + (lm[263].y - lm[33].y) ** 2) ** 0.5
+        return out
