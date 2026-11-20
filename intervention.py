@@ -18,8 +18,9 @@ class Intervention:
         self.msg, self.bg, self.suspended = "", None, []
         atexit.register(self.resume)
 
-    def pause(self):
+    def pause(self, msg=None):
         self.paused, self.calm_since = True, None
+        self.msg = msg or random.choice(MESSAGES)
         self.msg = random.choice(MESSAGES)
         with mss.mss() as sct:
             shot = np.array(sct.grab(sct.monitors[1]))[:, :, :3]

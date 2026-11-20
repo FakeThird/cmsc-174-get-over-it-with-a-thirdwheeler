@@ -1,0 +1,11 @@
+{
+  "snarl":           {"1": ["Easy. It's just a game."], "4": ["That's the fourth snarl. Loosen the jaw."]},
+  "key_mashing":     {"1": ["The keys aren't the problem."], "5": ["Those keys have done nothing to you."]},
+  "click_spam":      {"1": ["Lighter grip."], "3": ["Your knuckles are white. Shake out your hand."]},
+  "mouse_jerk":      {"1": ["Smaller movements."]},
+  "idle":            {"1": ["Still there? Take your time."]},
+  "face_lost":       {"1": ["Come back when you're ready."]},
+  "rapid_threshold": {"1": ["Up, down, up again. Breathe."]},
+  "pause":           {"1": ["Get over it. Take a minute."], "3": ["Third pause. Maybe a longer break."]},
+  "resume":          {"1": ["Welcome back."]}
+}
