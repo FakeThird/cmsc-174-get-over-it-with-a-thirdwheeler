@@ -5,6 +5,7 @@ from baseline import Baseline
 from scoring import StressScorer
 from intervention import Intervention
 from logger import SessionLogger
+import csv
 
 ff = FaceFeatures()
 cap = cv2.VideoCapture(0)
@@ -53,8 +54,18 @@ while True:
     if key == ord("r") and iv.paused:
         iv.resume()
         scorer.score, scorer.above_since = 0.0, None
+    if key == ord("s"):
+        log.event("SELF_STRESS")
 
-log.close()
 iv.resume()
 cap.release()
 cv2.destroyAllWindows()
+
+print("Rate this session (1 = calm, 5 = very stressed)")
+overall = input("Overall stress: ")
+peak = input("Peak stress: ")
+pauses = input("Were the pauses appropriate? (y/n/na): ")
+
+log.close()
+with open("logs/ratings.csv", "a", newline="") as f:
+    csv.writer(f).writerow([log.f.name, overall, peak, pauses])
