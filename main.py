@@ -6,6 +6,8 @@ from scoring import StressScorer
 from intervention import Intervention
 from logger import SessionLogger
 import csv
+from triggers import EventDetector
+
 
 ff = FaceFeatures()
 cap = cv2.VideoCapture(0)
@@ -16,10 +18,12 @@ base = Baseline(duration=60.0)
 scorer = StressScorer()
 iv = Intervention(process_name="notepad.exe", suspend=True, resume_score=20.0)
 log = SessionLogger()
+det = EventDetector()
 
 score = 0.0
 t0 = time.monotonic()
 calibrating = True
+last_event = ("", 0.0)
 
 try:
     while True:
@@ -39,6 +43,10 @@ try:
         elif feats:
             z = base.z(feats)
             score = scorer.update(z)
+            now = time.monotonic()
+            for e in det.update(feats, z, score, scorer.threshold, now, inp.idle_seconds()):
+                log.event(e)
+                last_event = (e, now)
             log.row(feats, score, iv.paused)
             cv2.putText(frame, f"stress {score:.0f}  sustained {scorer.sustained()}",
                         (10, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
@@ -49,6 +57,14 @@ try:
                 iv.resume()
                 log.event("RESUME")
                 scorer.score, scorer.above_since = 0.0, None
+        if not calibrating and not feats:
+            now = time.monotonic()
+            for e in det.update_no_face(now):
+                log.event(e)
+                last_event = (e, now)
+        if time.monotonic() - last_event[1] < 3:
+            cv2.putText(frame, f"EVENT: {last_event[0]}", (10, 45),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 200, 255), 2)
         cv2.imshow("thirdwheeler", frame)
         if iv.paused:
             iv.show(score)

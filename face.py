@@ -1,10 +1,18 @@
 import cv2, time, mediapipe as mp
 from pathlib import Path
 
-FACE_KEYS = ["browDownLeft", "browDownRight", "eyeSquintLeft", "eyeSquintRight",
-             "jawOpen", "mouthPressLeft", "mouthPressRight",
-             "browInnerUp", "browOuterUpLeft", "browOuterUpRight",
-             "eyeWideLeft", "eyeWideRight"]
+FACE_KEYS = [
+    "browDownLeft", "browDownRight", "eyeSquintLeft", "eyeSquintRight",
+    "jawOpen", "mouthPressLeft", "mouthPressRight",
+    "browInnerUp", "browOuterUpLeft", "browOuterUpRight",
+    "eyeWideLeft", "eyeWideRight",
+    "mouthUpperUpLeft", "mouthUpperUpRight",
+    "mouthLowerDownLeft", "mouthLowerDownRight",
+    "mouthSmileLeft", "mouthSmileRight",
+    "mouthFrownLeft", "mouthFrownRight",
+    "noseSneerLeft", "noseSneerRight",
+    "eyeBlinkLeft", "eyeBlinkRight", "cheekPuff",
+]
 
 MODEL = Path(__file__).parent / "models" / "face_landmarker.task"
 

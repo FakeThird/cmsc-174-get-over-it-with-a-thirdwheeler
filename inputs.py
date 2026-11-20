@@ -6,13 +6,16 @@ class InputTracker:
     def __init__(self, window=10.0):
         self.window = window
         self.keys, self.clicks, self.moves = deque(), deque(), deque()
-        keyboard.Listener(on_press=lambda k: self.keys.append(time.monotonic())).start()
+        self.last = time.monotonic()
+        keyboard.Listener(on_press=self._key).start()
         mouse.Listener(on_click=self._click, on_move=self._move).start()
 
     def _click(self, x, y, button, pressed):
+        self.last = time.monotonic()
         if pressed: self.clicks.append(time.monotonic())
 
     def _move(self, x, y):
+        self.last = time.monotonic()
         self.moves.append((time.monotonic(), x, y))
 
     def _prune(self, q, now, key=lambda e: e):
@@ -35,3 +38,9 @@ class InputTracker:
             "click_rate": len(self.clicks) / self.window,
             "mouse_speed": dist / self.window,
     }
+
+    def _key(self, k):
+        self.keys.append(time.monotonic()); self.last = time.monotonic()
+
+    def idle_seconds(self):
+        return time.monotonic() - self.last
