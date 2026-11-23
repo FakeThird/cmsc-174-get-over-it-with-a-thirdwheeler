@@ -12,6 +12,7 @@ class EventDetector:
         self.prev = None
         self.blinks, self.jitter, self.crossings = deque(), deque(), deque()
         self.was_blink = self.was_above = False
+        self.yaw_hist = deque()
 
     def _fire(self, name, cond, now, hold=0.3, cooldown=5.0):
         st = self.state.setdefault(name, {"since": None, "last": -1e9})
@@ -75,4 +76,23 @@ class EventDetector:
             self.crossings.clear()
             self.counts["rapid_threshold"] += 1
             ev.append("rapid_threshold")
+        return ev
+
+    def update_pose(self, feats, z, hands, now):
+        f = self._fire
+        ev = f("hands_on_face", hands["hands_on_face"], now, hold=0.7, cooldown=10)
+        if z is None:
+            return ev
+        ev += f("looking_away", abs(z["yaw"]) > 3, now, hold=1.5, cooldown=10)
+        ev += f("head_drop", abs(z["pitch"]) > 3, now, hold=1.0, cooldown=10)
+        ev += f("head_tilt", abs(z["roll"]) > 3, now, hold=1.0, cooldown=10)
+
+        self.yaw_hist.append((now, feats["yaw"]))
+        while self.yaw_hist and now - self.yaw_hist[0][0] > 2:
+            self.yaw_hist.popleft()
+        ys = [y for _, y in self.yaw_hist]
+        d = np.diff(ys)
+        d = d[np.abs(d) > 1.0]
+        flips = int(np.sum(np.sign(d[1:]) != np.sign(d[:-1]))) if len(d) > 1 else 0
+        ev += f("head_shake", (max(ys) - min(ys)) > 15 and flips >= 3, now, hold=0, cooldown=10)
         return ev

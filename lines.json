@@ -7,5 +7,10 @@
   "face_lost":       {"1": ["Come back when you're ready."]},
   "rapid_threshold": {"1": ["Up, down, up again. Breathe."]},
   "pause":           {"1": ["Get over it. Take a minute."], "3": ["Third pause. Maybe a longer break."]},
-  "resume":          {"1": ["Welcome back."]}
+  "resume":          {"1": ["Welcome back."]},
+  "hands_on_face":   {"1": ["Hands off the face. Breathe."]},
+  "looking_away":    {"1": ["Looking away is fine. Come back when ready."]},
+  "head_drop":       {"1": ["Chin up. Shoulders down."]},
+  "head_tilt":       {"1": ["Straighten up for a second."]},
+  "head_shake":      {"1": ["Shaking your head won't change the last fall."]}
 }

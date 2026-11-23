@@ -7,6 +7,7 @@ from intervention import Intervention
 from logger import SessionLogger
 from triggers import EventDetector
 from voicelines import VoiceLines
+from hands import HandTracker
 
 ff = FaceFeatures()
 cap = cv2.VideoCapture(0)
@@ -18,6 +19,7 @@ iv = Intervention(process_name="notepad.exe", suspend=True, resume_score=20.0)
 log = SessionLogger()
 det = EventDetector()
 vl = VoiceLines()
+hands = HandTracker()
 
 pauses = 0
 score = 0.0
@@ -37,6 +39,7 @@ try:
         if not ok:
             break
         face = ff.get(frame)
+        hinfo = hands.get(frame, ff.box)
         feats = {**face, **inp.features()} if face else None
 
         if calibrating:
@@ -53,7 +56,9 @@ try:
             z = base.z(feats)
             score = scorer.update(z)
             now = time.monotonic()
-            for e in det.update(feats, z, score, scorer.threshold, now, inp.idle_seconds()):
+            events = (det.update(feats, z, score, scorer.threshold, now, inp.idle_seconds())
+                      + det.update_pose(feats, z, hinfo, now))
+            for e in events:
                 if not iv.paused:
                     vl.say(e, det.counts[e], now)
                 log.event(e)
@@ -70,7 +75,8 @@ try:
 
         if not calibrating and not feats:
             now = time.monotonic()
-            for e in det.update_no_face(now):
+            events = det.update_no_face(now) + det.update_pose(None, None, hinfo, now)
+            for e in events:
                 if not iv.paused:
                     vl.say(e, det.counts[e], now)
                 log.event(e)
