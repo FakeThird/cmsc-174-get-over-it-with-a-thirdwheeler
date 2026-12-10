@@ -21,6 +21,7 @@ class StressScorer:
         self.alpha, self.threshold, self.hold = alpha, threshold, hold
         self.score = 0.0
         self.above_since = None
+        self.face_c = self.inp_c = 0.0
 
     def update(self, z, now=None):
         if abs(z["face_scale"]) > 2:
