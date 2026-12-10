@@ -22,7 +22,7 @@ class StressScorer:
         self.score = 0.0
         self.above_since = None
 
-    def update(self, z):
+    def update(self, z, now=None):
         if abs(z["face_scale"]) > 2:
             return self.score
         face_vals = [_norm(np.mean([z[k] for k in keys]))
@@ -30,10 +30,11 @@ class StressScorer:
         inp_vals = [_norm(z[k]) for k in INPUT_KEYS]
         face = np.mean(sorted(face_vals)[-2:])
         inp = np.mean(sorted(inp_vals)[-2:])
+        self.face_c, self.inp_c = face, inp
         raw = 100 * (self.w_face * face + self.w_input * inp)
         self.score = self.alpha * raw + (1 - self.alpha) * self.score
 
-        now = time.monotonic()
+        now = now if now is not None else time.monotonic()
         if self.score >= self.threshold:
             if self.above_since is None:
                 self.above_since = now

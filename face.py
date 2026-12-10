@@ -38,6 +38,7 @@ class FaceFeatures:
         img = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
         res = self.lm.detect_for_video(img, int(time.monotonic() * 1000))
         if not res.face_blendshapes:
+            self.box = None
             return None
         s = {b.category_name: b.score for b in res.face_blendshapes[0]}
         out = {k: s[k] for k in FACE_KEYS}

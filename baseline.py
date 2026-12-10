@@ -1,4 +1,5 @@
 import numpy as np
+import json
 
 MIN_STD = {"yaw": 3.0, "pitch": 3.0, "roll": 3.0}
 
@@ -14,6 +15,8 @@ class Baseline:
         self.samples.append(feats)
 
     def finalize(self):
+        if not self.samples:
+            raise RuntimeError("No face during calibration")
         self.keys = list(self.samples[0].keys())
         arr = np.array([[s[k] for k in self.keys] for s in self.samples])
         self.mean = arr.mean(axis=0)
@@ -24,3 +27,7 @@ class Baseline:
     def z(self, feats):
         x = np.array([feats[k] for k in self.keys])
         return dict(zip(self.keys, (x - self.mean) / self.std))
+
+    def save(self, path):
+        json.dump({"keys": self.keys, "mean": self.mean.tolist(),
+               "std": self.std.tolist()}, open(path, "w"))

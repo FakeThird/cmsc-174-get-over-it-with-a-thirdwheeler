@@ -1,6 +1,7 @@
 import csv
 import pandas as pd
 from scipy.stats import spearmanr
+from scipy.stats import ttest_rel, wilcoxon
 
 rows = []
 for path, overall, peak, pauses in csv.reader(open("logs/ratings.csv")):

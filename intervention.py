@@ -21,7 +21,6 @@ class Intervention:
     def pause(self, msg=None):
         self.paused, self.calm_since = True, None
         self.msg = msg or random.choice(MESSAGES)
-        self.msg = random.choice(MESSAGES)
         with mss.mss() as sct:
             shot = np.array(sct.grab(sct.monitors[1]))[:, :, :3]
         self.bg = (shot * 0.25).astype(np.uint8)
